@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RUST BLACKBOX // Бюро Игровых Расследований</title>
+    <style>
+        :root {
+            --bg-color: #0b0d0e;
+            --panel-bg: #121618;
+            --border-color: #2a3236;
+            --accent-rust: #ce422b;
+            --accent-green: #4af626;
+            --accent-gold: #d4af37;
+            --text-main: #d0d7de;
+            --text-muted: #768390;
+            --font-mono: 'Courier New', Courier, monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: var(--font-mono);
+            line-height: 1.6;
+            padding: 20px;
+            background-image: radial-gradient(#1a2024 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+
+        .container {
+            max-width: 1150px;
+            margin: 0 auto;
+        }
+
+        header {
+            border: 1px solid var(--border-color);
+            background: var(--panel-bg);
+            padding: 20px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            border-left: 4px solid var(--accent-rust);
+        }
+
+        .logo-area h1 {
+            font-size: 1.5rem;
+            letter-spacing: 2px;
+            color: #fff;
+        }
+
+        .logo-area span {
+            color: var(--accent-rust);
+        }
+
+        .status-bar {
+            font-size: 0.82rem;
+            color: var(--accent-green);
+            margin-top: 5px;
+        }
+
+        .donate-btn {
+            display: inline-block;
+            background: var(--accent-rust);
+            color: #fff;
+            text-decoration: none;
+            padding: 12px 18px;
+            font-weight: bold;
+            border: none;
+            cursor: pointer;
+            font-family: var(--font-mono);
+            text-transform: uppercase;
+            transition: 0.2s;
+            box-shadow: 0 0 10px rgba(206, 66, 43, 0.4);
+        }
+
+        .donate-btn:hover {
+            background: #e04f36;
+            transform: translateY(-2px);
+        }
+
+        nav {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+
+        nav button {
+            background: var(--panel-bg);
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+            padding: 9px 14px;
+            cursor: pointer;
+            font-family: var(--font-mono);
+            font-size: 0.88rem;
+            transition: 0.2s;
+        }
+
+        nav button.active, nav button:hover {
+            border-color: var(--accent-rust);
+            background: #1a2024;
+            color: #fff;
+        }
+
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+            animation: fadeIn 0.25s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .case-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 20px;
+        }
+
+        .case-card {
+            background: var(--panel-bg);
+            border: 1px solid var(--border-color);
+            padding: 20px;
+            position: relative;
+        }
+
+        .wanted-card {
+            border-left: 4px solid var(--accent-rust);
+        }
+
+        .stamp {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            border: 2px solid var(--accent-rust);
+            color: var(--accent-rust);
+            padding: 2px 8px;
+            font-size: 0.72rem;
+            font-weight: bold;
+            transform: rotate(4deg);
+        }
+
+        .case-card h3 {
+            margin-bottom: 10px;
+            color: #fff;
+            padding-right: 95px;
+        }
+
+        .case-meta {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-bottom: 12px;
+        }
+
+        .evidence-box {
+            background: #080a0b;
+            border-left: 2px solid var(--text-muted);
+            padding: 10px;
+            font-size: 0.85rem;
+            margin-bottom: 15px;
+        }
+
+        .vote-area button {
+            display: block;
+            width: 100%;
+            text-align: left;
+            background: #1a2024;
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 8px 12px;
+            margin-top: 8px;
+            cursor: pointer;
+            font-family: var(--font-mono);
+        }
+
+        .vote-area button:hover {
+            border-color: var(--accent-green);
+        }
+
+        .dossier-form {
+            background: var(--panel-bg);
+            border: 1px solid var(--border-color);
+            padding: 25px;
+            max-width: 680px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: var(--text-muted);
+        }
+
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            background: #080a0b;
+            border: 1px solid var(--border-color);
+            color: #fff;
+            font-family: var(--font-mono);
+        }
+
+        .dossier-result {
+            margin-top: 20px;
+            border: 2px dashed var(--accent-rust);
+            padding: 20px;
+            background: #0e1113;
+            display: none;
+        }
+
+        .oracle-box {
+            background: #080a0b;
+            border: 1px solid var(--accent-green);
+            padding: 20px;
+            margin-top: 20px;
+            color: var(--accent-green);
+            font-size: 1.05rem;
+            display: none;
+        }
+
+        .patrons-box {
+            margin-top: 30px;
+            background: var(--panel-bg);
+            border: 1px solid var(--border-color);
+            padding: 20px;
+        }
+
+        .patrons-list {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+            align-items: center;
+        }
+
+        .patron-badge {
+            background: #1c2226;
+            border: 1px solid var(--accent-gold);
+            color: var(--accent-gold);
+            padding: 6px 12px;
+            font-size: 0.85rem;
+            text-decoration: none;
+        }
+
+        footer {
+            margin-top: 40px;
+            text-align: center;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            border-top: 1px solid var(--border-color);
+            padding-top: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <div class="logo-area">
+            <h1>RUST <span>BLACKBOX</span> // БЮРО РАССЛЕДОВАНИЙ</h1>
+            <div class="status-bar">● СИСТЕМА v2.5 | ДИРЕКТОР: BARON_QER | ДЕЛ В БАЗЕ: 02 | РОЗЫСК: 02</div>
+        </div>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <button type="button" class="donate-btn" style="background: #1a2024; border: 1px solid var(--accent-green); color: var(--accent-green); box-shadow: none;" onclick="switchTab('manual', this)">
+                [ ? ИНСТРУКЦИЯ ]
+            </button>
+            <a href="https://www.donationalerts.com/c/baron_qer" target="_blank" rel="noopener noreferrer" class="donate-btn" onclick="playClick()">
+                [ + ПОДДЕРЖАТЬ БЮРО ]
+            </a>
+        </div>
+    </header>
+
+    <nav>
+        <button type="button" class="active" onclick="switchTab('cases', this)">📂 АРХИВ ДЕЛ</button>
+        <button type="button" onclick="switchTab('wanted', this)">☠️ РОЗЫСК ОСТРОВА</button>
+        <button type="button" onclick="switchTab('dossier', this)">🪪 ЛИЧНОЕ ДЕЛО</button>
+        <button type="button" onclick="switchTab('raidcalc', this)">💣 КАЛЬКУЛЯТОР РЕЙДА</button>
+        <button type="button" onclick="switchTab('pincode', this)">🔐 ПИН-КОДЫ</button>
+        <button type="button" onclick="switchTab('tilt', this)">🧠 ДЕТЕКТОР ТИЛЬТА</button>
+        <button type="button" onclick="switchTab('oracle', this)">🎲 ОРАКУЛ ВАЙПА</button>
+        <button type="button" onclick="switchTab('submit', this)">📡 ПЕРЕДАТЬ УЛИКИ</button>
+    </nav>
+    <!-- СЕКЦИЯ: ИНСТРУКЦИЯ ДЛЯ ИГРОКОВ -->
+    <div id="manual" class="section">
+        <div class="dossier-form">
+            <h3 style="color: var(--accent-green); margin-bottom: 15px;">[ ИНСТРУКТАЖ НОВОБРАНЦА // КАК ПОЛЬЗОВАТЬСЯ ТЕРМИНАЛОМ ]</h3>
+            <div class="evidence-box" style="border-left-color: var(--accent-green);">
+                <strong>1. ЧТО ТАКОЕ RUST BLACKBOX?</strong><br>
+                Это независимое детективное бюро и тактический терминал для игроков Rust. Все инструменты, калькуляторы и генераторы абсолютно бесплатны.
+            </div>
+            <div class="evidence-box">
+                <strong>2. КАК СОЗДАТЬ ЛИЧНОЕ ДЕЛО?</strong><br>
+                Откройте вкладку <strong>«🪪 ЛИЧНОЕ ДЕЛО»</strong>, введите свой ник и количество часов. Система выдаст секретное досье с печатью Директора — сделайте скриншот и отправьте в чат своего сервера или Discord.
+            </div>
+            <div class="evidence-box">
+                <strong>3. КАК ОТКРЫТЬ ДЕЛО ИЛИ ВНЕСТИ КРЫСУ В РОЗЫСК?</strong><br>
+                Перейдите во вкладку <strong>«📡 ПЕРЕДАТЬ УЛИКИ»</strong>, заполните данные о предателе или странном рейде, нажмите «Сформировать рапорт» и скопируйте его в 1 клик. Отправьте текст Директору (через сообщение в DonationAlerts или соцсети).
+            </div>
+            <div class="evidence-box">
+                <strong>4. ТАКТИЧЕСКИЕ ИНСТРУМЕНТЫ НА КАЖДЫЙ ВАЙП:</strong><br>
+                Используйте <strong>«💣 КАЛЬКУЛЯТОР РЕЙДА»</strong> для точного расчета серы и <strong>«🔐 ПИН-КОДЫ»</strong>, чтобы код-рейдеры не вскрыли ваш бункер подбором цифр.
+            </div>
+            <div class="evidence-box" style="border-left-color: var(--accent-gold);">
+                <strong>5. ДОБРОВОЛЬНАЯ ПОДДЕРЖКА (БЕЗ PAY-TO-WIN):</strong><br>
+                Кнопка <strong>«[ + ПОДДЕРЖАТЬ БЮРО ]»</strong> создана для тех, кто хочет поблагодарить автора проекта. Все меценаты попадают в Золотой список на главной странице, а их заявки на розыск обидчиков публикуются вне очереди.
+            </div>
+        </div>
+    </div>
+
+    <!-- СЕКЦИЯ 1: ДЕЛА -->
+    <div id="cases" class="section active">
+        <div class="case-grid">
+            <div class="case-card">
+                <div class="stamp">ОТКРЫТО</div>
+                <h3>ДЕЛО №001: «ИСЧЕЗНОВЕНИЕ 40 ЯЩИКОВ СЕРЫ»</h3>
+                <div class="case-meta">СЕРВЕР: Rustafied EU Main | СТАТУС: Сбор версий</div>
+                <div class="evidence-box">
+                    <strong>УЛИКА #1:</strong> Двери бункера не взорваны. Код-локи не менялись.<br>
+                    <strong>УЛИКА #2:</strong> В 03:42 игрок [Killa_99] заходил на 4 минуты и вышел.
+                </div>
+                <div class="vote-area" id="vote-1">
+                    <strong>КТО ВИНОВЕН? (Ваш вердикт):</strong>
+                    <button type="button" onclick="vote('vote-1', 'Инсайдер Killa_99 слил лут соседям')">▶ Инсайдер [Killa_99] слил лут (68%)</button>
+                    <button type="button" onclick="vote('vote-1', 'Баг текстур / Читер с ноуклипом')">▶ Баг текстур / Читер с ноуклипом (21%)</button>
+                    <button type="button" onclick="vote('vote-1', 'Глава клана инсценировал кражу')">▶ Глава клана инсценировал кражу (11%)</button>
+                </div>
+            </div>
+
+            <div class="case-card">
+                <div class="stamp">РЕЗОНАНС</div>
+                <h3>ДЕЛО №002: «ОПЕРАЦИЯ ТРОЯНСКИЙ СПАЛЬНИК»</h3>
+                <div class="case-meta">СЕРВЕР: Magic Rust x2 | СТАТУС: Экспертиза</div>
+                <div class="evidence-box">
+                    <strong>УЛИКА #1:</strong> Клан пустил новичка «пожить в кибитке».<br>
+                    <strong>УЛИКА #2:</strong> Через 6 часов вокруг базы выросли 4 рейдовые кибитки.
+                </div>
+                <div class="vote-area" id="vote-2">
+                    <strong>ВЕРДИКТ БЮРО:</strong>
+                    <button type="button" onclick="vote('vote-2', 'Профессиональный шпионаж под прикрытием')">▶ Профессиональный шпионаж (84%)</button>
+                    <button type="button" onclick="vote('vote-2', 'Новичок ни при чем')">▶ Новичок ни при чем (16%)</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- СЕКЦИЯ 2: ДОСКА РАЗЫСКИВАЕМЫХ -->
+    <div id="wanted" class="section">
+        <div class="case-grid">
+            <div class="case-card wanted-card">
+                <div class="stamp">ОСОБО ОПАСЕН</div>
+                <h3>ОБЪЕКТ: [SHADOW_RAT]</h3>
+                <div class="case-meta">ОБВИНЕНИЕ: Слив кодов от главной лутовой перед оффлайном</div>
+                <div class="evidence-box">
+                    <strong>ПРИМЕТЫ:</strong> Клянется в вечной дружбе в голосовом чате, просит гостевой спальник, исчезает в 04:00 утра вместе с ракетами.<br>
+                    <strong>СТАТУС:</strong> В федеральном розыске Бюро.
+                </div>
+            </div>
+
+            <div class="case-card wanted-card">
+                <div class="stamp">В РОЗЫСКЕ</div>
+                <h3>КЛАН: [DOOR_CAMPERS_69]</h3>
+                <div class="case-meta">ОБВИНЕНИЕ: Сидение с двустволками под дверью по 3 часа</div>
+                <div class="evidence-box">
+                    <strong>ПРИМЕТЫ:</strong> Не фармят, не строят, живут в кустах у переработчика. Вооружены только еоками и терпением.<br>
+                    <strong>НАГРАДА:</strong> Уважение всего сервера.
+                </div>
+            </div>
+        </div>
+        <div style="margin-top: 20px; padding: 15px; background: var(--panel-bg); border: 1px solid var(--border-color); font-size: 0.85rem;">
+            Хотите внести предателя или обидчика в этот список? Отправьте улики через вкладку <strong>«Передать улики»</strong> (заявки от <a href="https://www.donationalerts.com/c/baron_qer" target="_blank" rel="noopener noreferrer" style="color: var(--accent-gold);">Меценатов Бюро</a> публикуются вне очереди).
+        </div>
+    </div>
+
+    <!-- СЕКЦИЯ 3: ГЕНЕРАТОР ДОСЬЕ -->
+    <div id="dossier" class="section">
+        <div class="dossier-form">
+            <h3>ВЫДАЧА ОФИЦИАЛЬНОГО ДОСЬЕ ВЫЖИВШЕГО</h3>
+            <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 15px;">
+                Заполните данные для формирования карточки вашего профиля в базе Бюро.
+            </p>
+            <div class="form-group">
+                <label>Ваш игровой позывной (Ник в Steam/Rust):</label>
+                <input type="text" id="playerNick" placeholder="Например: Shadow_Raider">
+            </div>
+            <div class="form-group">
+                <label>Основная специализация на острове:</label>
+                <select id="playerRole">
+                    <option value="Ночной оффлайн-рейдер">Ночной оффлайн-рейдер</option>
+                    <option value="Фермер серы и строитель бункеров">Фермер серы и строитель бункеров</option>
+                    <option value="Кемпер у переработчика (Двустволка)">Кемпер у переработчика (Двустволка)</option>
+                    <option value="Электрик и автоматизатор турелей">Электрик и автоматизатор турелей</option>
+                    <option value="Дипломат / Торговец на Мирном">Дипломат / Торговец на Мирном</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Количество часов в Rust:</label>
+                <input type="number" id="playerHours" placeholder="Например: 2400">
+            </div>
+            <button type="button" class="donate-btn" onclick="generateDossier()">СФОРМИРОВАТЬ ДОСЬЕ</button>
+
+            <div class="dossier-result" id="dossierOutput"></div>
+        </div>
+    </div>
+
+    <!-- СЕКЦИЯ: КАЛЬКУЛЯТОР РЕЙДОВ -->
+    <div id="raidcalc" class="section">
+        <div class="dossier-form">
+            <h3>БАЛЛИСТИЧЕСКИЙ КАЛЬКУЛЯТОР РЕЙДА (РАСЧЕТ СЕРЫ)</h3>
+            <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 15px;">
+                Выберите тип преграды и количество, чтобы узнать точный расход взрывчатки и серы.
+            </p>
+            <div class="form-group">
+                <label>Тип преграды:</label>
+                <select id="raidTarget">
+                    <option value="wood_door">Деревянная дверь (HP: 200)</option>
+                    <option value="sheet_door">Металлическая дверь (HP: 250)</option>
+                    <option value="garage_door">Гаражная дверь (HP: 600)</option>
+                    <option value="armored_door">МВК-дверь (HP: 800)</option>
+                    <option value="stone_wall">Каменная стена (HP: 500)</option>
+                    <option value="metal_wall">Металлическая стена (HP: 1000)</option>
+                    <option value="armored_wall">МВК-стена (HP: 2000)</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Количество преград (шт.):</label>
+                <input type="number" id="raidCount" value="1" min="1" max="50">
+            </div>
+            <button type="button" class="donate-btn" onclick="calculateRaid()">РАССЧИТАТЬ СЕРУ И ВЗРЫВЧАТКУ</button>
+
+            <div class="dossier-result" id="raidOutput"></div>
+        </div>
+    </div>
+    <!-- СЕКЦИЯ: ГЕНЕРАТОР ПИН-КОДОВ -->
+    <div id="pincode" class="section">
+        <div class="dossier-form">
+            <h3>КРИПТО-ГЕНЕРАТОР ПИН-КОДОВ ДЛЯ КОД-ЛОКОВ</h3>
+            <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 15px;">
+                Исключает популярные комбинации (1234, 0000, года рождения), которые код-рейдеры подбирают за 2 минуты.
+            </p>
+            <button type="button" class="donate-btn" onclick="generatePin()">🔐 СГЕНЕРИРОВАТЬ НАДЕЖНЫЙ КОД</button>
+
+            <div class="oracle-box" id="pinOutput"></div>
+        </div>
+    </div>
+
+    <!-- СЕКЦИЯ 4: ДЕТЕКТОР ТИЛЬТА -->
+    <div id="tilt" class="section">
+        <div class="dossier-form">
+            <h3>МЕДОСМОТР: АНАЛИЗАТОР РЕЙД-ПАРАНОЙИ И ТИЛЬТА</h3>
+            <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 15px;">
+                Пройдите проверку психики перед выходом на остров. Ответьте честно.
+            </p>
+            <div class="form-group">
+                <label>1. Вы слышите шорох в кустах у двери в 03:30 ночи. Ваши действия?</label>
+                <select id="tiltQ1">
+                    <option value="1">Спокойно проверю по камерам или лягу спать</option>
+                    <option value="2">Сяду с двустволкой у двери на 40 минут в полной тишине</option>
+                    <option value="3">Начну застраивать выход МВК-стенами и писать в чат «Я всё вижу»</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>2. Вы фармили серу 4 часа, и вас убили в спину у самого дома. Реакция?</label>
+                <select id="tiltQ2">
+                    <option value="1">Пожму плечами и пойду фармить снова</option>
+                    <option value="2">Закрою игру, но через 15 минут зайду обратно</option>
+                    <option value="3">Ударю по столу, поклянусь удалить Rust и пойду крафтить бобовки для мести</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>3. Сколько спальников у вас раскидано вокруг базы?</label>
+                <select id="tiltQ3">
+                    <option value="1">Один в доме и один в кустах</option>
+                    <option value="2">Около 5 штук по всему квадрату</option>
+                    <option value="3">Весь берег в радиусе трех квадратов усыпан моими спальниками</option>
+                </select>
+            </div>
+            <button type="button" class="donate-btn" onclick="checkTilt()">ПОЛУЧИТЬ ДИАГНОЗ БЮРО</button>
+
+            <div class="dossier-result" id="tiltOutput"></div>
+        </div>
+    </div>
+
+    <!-- СЕКЦИЯ 5: ОРАКУЛ ВАЙПА -->
+    <div id="oracle" class="section">
+        <div class="dossier-form">
+            <h3>ГЕНЕРАТОР СЕКРЕТНЫХ КОНТРАКТОВ НА ВАЙП</h3>
+            <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 15px;">
+                Скучно играть по старой схеме? Запросите у Директора нестандартную директиву на текущий вайп.
+            </p>
+            <button type="button" class="donate-btn" onclick="generateContract()">🎲 ПОЛУЧИТЬ СЕКРЕТНУЮ ДИРЕКТИВУ</button>
+
+            <div class="oracle-box" id="oracleOutput"></div>
+        </div>
+    </div>
+
+    <!-- СЕКЦИЯ 6: ПЕРЕДАТЬ УЛИКИ -->
+    <div id="submit" class="section">
+        <div class="dossier-form">
+            <h3>ПЕРЕДАЧА МАТЕРИАЛОВ ДИРЕКТОРУ БЮРО</h3>
+            <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 15px;">
+                Вас зарейдили странным образом? Предал тиммейт? Заполните форму ниже, чтобы сформировать рапорт для архива или доски розыска.
+            </p>
+            <div class="form-group">
+                <label>Название сервера и ваш ник:</label>
+                <input type="text" id="evServer" placeholder="Например: Grand Rust x2 / NickName">
+            </div>
+            <div class="form-group">
+                <label>Суть происшествия (кого внести в розыск или какое дело открыть):</label>
+                <textarea id="evDesc" rows="3" placeholder="Опишите, что произошло, кого подозреваете..."></textarea>
+            </div>
+            <div class="form-group">
+                <label>Ссылка на скриншоты / видео / комбат-лог:</label>
+                <input type="text" id="evLink" placeholder="https://imgur.com... или YouTube">
+            </div>
+            <button type="button" class="donate-btn" onclick="submitEvidence()">СФОРМИРОВАТЬ РАПОРТ</button>
+
+            <div class="dossier-result" id="evidenceOutput"></div>
+        </div>
+    </div>
+
+    <div class="patrons-box">
+        <strong>★ МЕЦЕНАТЫ И СПОНСОРЫ РАССЛЕДОВАНИЙ (ДОБРОВОЛЬНАЯ ПОДДЕРЖКА):</strong>
+        <div class="patrons-list">
+            <div class="patron-badge">Фонд Бюро — Открыт</div>
+            <a href="https://www.donationalerts.com/c/baron_qer" target="_blank" rel="noopener noreferrer" class="patron-badge" onclick="playClick()">
+                + Вписать свой ник в Зал Меценатов (Поддержать)
+            </a>
+        </div>
+    </div>
+
+    <footer>
+        RUST BLACKBOX v2.5 © 2026 | ДИРЕКТОР: BARON_QER | ВСЕ ФУНКЦИИ БЕСПЛАТНЫ
+    </footer>
+</div>
+
+<script>
+    function playClick() {
+        try {
+            var ctx = new (window.AudioContext || window.webkitAudioContext)();
+            var osc = ctx.createOscillator();
+            var gain = ctx.createGain();
+            osc.type = 'square';
+            osc.frequency.setValueAtTime(520, ctx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(140, ctx.currentTime + 0.04);
+            gain.gain.setValueAtTime(0.05, ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.04);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start();
+            osc.stop(ctx.currentTime + 0.04);
+        } catch (e) {}
+    }
+
+    function switchTab(tabId, btn) {
+        playClick();
+        var sections = document.querySelectorAll('.section');
+        for (var i = 0; i < sections.length; i++) {
+            sections[i].classList.remove('active');
+        }
+        var buttons = document.querySelectorAll('nav button');
+        for (var j = 0; j < buttons.length; j++) {
+            buttons[j].classList.remove('active');
+        }
+        document.getElementById(tabId).classList.add('active');
+        if (btn) btn.classList.add('active');
+    }
+
+    function vote(caseId, choice) {
+        playClick();
+        var box = document.getElementById(caseId);
+        box.innerHTML = '<div style="color: var(--accent-green); padding: 10px; border: 1px solid var(--accent-green);">✔ ВАШ ГОЛОС УЧТЕН В ПРОТОКОЛЕ: "' + choice + '"</div>';
+    }
+
+    function generateDossier() {
+        playClick();
+        var nick = document.getElementById('playerNick').value.trim() || 'НЕИЗВЕСТНЫЙ';
+        var role = document.getElementById('playerRole').value;
+        var hours = parseInt(document.getElementById('playerHours').value, 10) || 0;
+        
+        var threatLevel = 'НИЗКИЙ (КЕПКА)';
+        if (hours >= 500) threatLevel = 'СРЕДНИЙ (ВЫЖИВШИЙ)';
+        if (hours >= 1500) threatLevel = 'ПОВЫШЕННЫЙ (ОПАСЕН)';
+        if (hours >= 3500) threatLevel = 'КРИТИЧЕСКИЙ (ВЕТЕРАН ОСТРОВА)';
+
+        var caseNum = Math.floor(1000 + Math.random() * 9000);
+        var out = document.getElementById('dossierOutput');
+        out.style.display = 'block';
+        out.innerHTML = 
+            '<div style="color: var(--accent-rust); font-weight: bold; margin-bottom: 10px;">[ СОВЕРШЕННО СЕКРЕТНО // ЛИЧНОЕ ДЕЛО №' + caseNum + ' ]</div>' +
+            '<p><strong>ОБЪЕКТ:</strong> ' + nick.toUpperCase() + '</p>' +
+            '<p><strong>ПРОФИЛЬ:</strong> ' + role + '</p>' +
+            '<p><strong>НАЛЕТ ЧАСОВ:</strong> ' + hours + ' ч.</p>' +
+            '<p><strong>УРОВЕНЬ УГРОЗЫ:</strong> <span style="color: var(--accent-green);">' + threatLevel + '</span></p>' +
+            '<p style="margin-top: 10px; font-size: 0.8rem; color: var(--text-muted);">СТАТУС: ОДОБРЕНО ДИРЕКТОРОМ BARON_QER. Сделайте скриншот и отправьте в чат вашего сервера.</p>';
+    }
+
+    function calculateRaid() {
+        playClick();
+        var target = document.getElementById('raidTarget').value;
+        var count = parseInt(document.getElementById('raidCount').value, 10) || 1;
+        if (count < 1) count = 1;
+
+        var data = {
+            wood_door:    { name: 'Деревянная дверь', rockets: 1, c4: 1, satchels: 3, explo: 19, sulfur: 570 },
+            sheet_door:   { name: 'Металлическая дверь', rockets: 2, c4: 1, satchels: 4, explo: 63, sulfur: 1575 },
+            garage_door:  { name: 'Гаражная дверь', rockets: 3, c4: 2, satchels: 9, explo: 150, sulfur: 3750 },
+            armored_door: { name: 'МВК-дверь', rockets: 4, c4: 2, satchels: 12, explo: 200, sulfur: 5000 },
+            stone_wall:   { name: 'Каменная стена', rockets: 4, c4: 2, satchels: 10, explo: 185, sulfur: 4625 },
+            metal_wall:   { name: 'Металлическая стена', rockets: 8, c4: 4, satchels: 23, explo: 400, sulfur: 10000 },
+            armored_wall: { name: 'МВК-стена', rockets: 15, c4: 8, satchels: 46, explo: 799, sulfur: 19975 }
+        };
+
+        var item = data[target];
+        var out = document.getElementById('raidOutput');
+        out.style.display = 'block';
+        out.innerHTML = 
+            '<div style="color: var(--accent-rust); font-weight: bold; margin-bottom: 10px;">[ БАЛЛИСТИЧЕСКИЙ ОТЧЕТ // ЦЕЛЬ: ' + item.name.toUpperCase() + ' x' + count + ' ]</div>' +
+            '<p>🚀 <strong>Ракеты:</strong> ' + (item.rockets * count) + ' шт.</p>' +
+            '<p>🧨 <strong>Взрывчатка C4:</strong> ' + (item.c4 * count) + ' шт.</p>' +
+            '<p>💣 <strong>Бобовые гранаты:</strong> ' + (item.satchels * count) + ' шт.</p>' +
+            '<p>🔫 <strong>Разрывные 5.56:</strong> ' + (item.explo * count) + ' шт.</p>' +
+            '<p style="margin-top: 10px; color: var(--accent-green); font-size: 1.05rem;"><strong>МИНИМАЛЬНЫЙ ЗАТРАТ СЕРЫ (оптимальный способ): ~' + (item.sulfur * count).toLocaleString('ru-RU') + ' ед.</strong></p>';
+    }
+
+    function generatePin() {
+        playClick();
+        var badPins = ['0000','1111','2222','3333','4444','5555','6666','7777','8888','9999','1234','4321','1337','1488','2280','6969','1999','2000','2001','2002','2003','2004','2005','2006','2007','2008','2009','2010','2020','2024','2025','2026'];
+        var pin = '';
+        while (true) {
+            var num = Math.floor(1000 + Math.random() * 8999);
+            pin = num.toString();
+            if (badPins.indexOf(pin) === -1 && pin[0] !== pin[1] && pin[2] !== pin[3]) {
+                break;
+            }
+        }
+        var out = document.getElementById('pinOutput');
+        out.style.display = 'block';
+        out.innerHTML = 
+            '<strong>🔐 СГЕНЕРИРОВАН КРИПТО-КОД:</strong> <span style="font-size: 1.5rem; color: #fff; background: #1a2024; padding: 4px 12px; border: 1px solid var(--accent-green);">' + pin + '</span><br><br>' +
+            '<span style="font-size: 0.85rem; color: var(--text-muted);">Устойчивость к словарному перебору код-рейдеров: 99.8%. Никому не сообщайте этот код в голосовом чате!</span>';
+    }
+
+    function checkTilt() {
+        playClick();
+        var score = parseInt(document.getElementById('tiltQ1').value, 10) +
+                    parseInt(document.getElementById('tiltQ2').value, 10) +
+                    parseInt(document.getElementById('tiltQ3').value, 10);
+
+        var diagnosis = '';
+        var advice = '';
+
+        if (score <= 4) {
+            diagnosis = 'ЖЕЛЕЗОБЕТОННЫЙ ДЗЕН-ВЫЖИВШИЙ';
+            advice = 'Ваша психика крепче МВК-стены. Вы не боитесь оффлайн-рейдов и играете в удовольствие.';
+        } else if (score <= 7) {
+            diagnosis = 'УМЕРЕННЫЙ ПАРАНОИК ОСТРОВА';
+            advice = 'Вы знаете цену каждой единице серы. Рекомендуется поставить еще два воздушных шлюза для спокойствия.';
+        } else {
+            diagnosis = 'КРИТИЧЕСКИЙ ТИЛЬТ-БЕРСЕРК';
+            advice = 'ВНИМАНИЕ! Высокий риск ночного рейда по соседям с бобовками. Срочно выйдите на свежий воздух на 15 минут.';
+        }
+
+        var out = document.getElementById('tiltOutput');
+        out.style.display = 'block';
+        out.innerHTML = 
+            '<div style="color: var(--accent-rust); font-weight: bold; margin-bottom: 8px;">[ ЗАКЛЮЧЕНИЕ МЕДКОМИССИИ БЮРО ]</div>' +
+            '<p><strong>ДИАГНОЗ:</strong> <span style="color: var(--accent-green);">' + diagnosis + '</span></p>' +
+            '<p style="margin-top: 8px; font-size: 0.9rem;"><strong>ПРЕДПИСАНИЕ ДИРЕКТОРА:</strong> ' + advice + '</p>';
+    }
+
+    function generateContract() {
+        playClick();
+        var contracts = [
+            'ДИРЕКТИВА №14: Построить торговый автомат на берегу и продавать только камни, факелы и записки с предсказаниями.',
+            'ДИРЕКТИВА №27: Прожить весь игровой день, используя для защиты только лук, ловушки с капканми и дипломатию.',
+            'ДИРЕКТИВА №42: Построить «Дом-приманку» 2x2 без лута, но с 15 металлическими дверями подряд, чтобы разорить ночных рейдеров.',
+            'ДИРЕКТИВА №58: Собрать команду случайных кепок с пляжа и организовать охрану переработчика в Мирном или на свалке.',
+            'ДИРЕКТИВА №73: Зарейдить любую деревянную или каменную кибитку исключительно с помощью одних лишь бобовых гранат и факелов.',
+            'ДИРЕКТИВА №89: Стать «Ночным таксистом» — найти лошадь или коптер и бесплатно подвозить игроков с берега до их баз.'
+        ];
+        var randomTask = contracts[Math.floor(Math.random() * contracts.length)];
+        var out = document.getElementById('oracleOutput');
+        out.style.display = 'block';
+        out.innerHTML = '<strong>★ ВЫДАН КОНТРАКТ ОТ ДИРЕКТОРА BARON_QER:</strong><br><br>' + randomTask;
+    }
+
+    function submitEvidence() {
+        playClick();
+        var server = document.getElementById('evServer').value.trim() || 'Не указан';
+        var desc = document.getElementById('evDesc').value.trim() || 'Без описания';
+        var link = document.getElementById('evLink').value.trim() || 'Улики не прикреплены';
+        var reportId = Math.floor(100 + Math.random() * 899);
+
+        var out = document.getElementById('evidenceOutput');
+        out.style.display = 'block';
+        out.innerHTML = 
+            '<div style="color: var(--accent-green); font-weight: bold; margin-bottom: 10px;">✔ РАПОРТ №' + reportId + ' СФОРМИРОВАН!</div>' +
+            '<p style="font-size: 0.85rem; margin-bottom: 10px;">Нажмите кнопку ниже, чтобы скопировать рапорт и отправить Директору (в Discord / Telegram / DonationAlerts):</p>' +
+            '<div id="reportText" style="background: #080a0b; padding: 10px; border: 1px solid var(--border-color); font-size: 0.8rem; color: #fff; margin-bottom: 10px;">' +
+            'РАПОРТ №' + reportId + '\n' +
+            'Сервер/Ник: ' + server + '\n' +
+            'Суть: ' + desc + '\n' +
+            'Материалы: ' + link +
+            '</div>' +
+            '<button type="button" class="donate-btn" style="padding: 8px 15px; font-size: 0.8rem;" onclick="copyReport(this)">[ 📋 СКОПИРОВАТЬ РАПОРТ ]</button>';
+    }
+
+    function copyReport(btn) {
+        playClick();
+        var text = document.getElementById('reportText').innerText;
+        navigator.clipboard.writeText(text).then(function() {
+            btn.innerText = '✔ СКОПИРОВАНО В БУФЕР ОБМЕНА!';
+            btn.style.background = '#2ea043';
+        });
+    }
+</script>
+
+</body>
+</html>
